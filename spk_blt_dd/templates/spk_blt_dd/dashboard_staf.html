@@ -1,0 +1,60 @@
+{% extends 'spk_blt_dd/base.html' %}
+{% block title %}Dashboard Staf Desa - SPK BLT-DD{% endblock %}
+{% block content %}
+<h2 class="page-title">Dashboard Staf Desa</h2>
+<p class="page-sub">Ringkasan data kependudukan, periode aktif, dan progres alur seleksi BLT-DD.</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">Data penduduk (KK)</div>
+        <div class="value">{{ total_kk }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Periode aktif</div>
+        <div class="value" style="font-size: 16px;">{{ periode_aktif.nama_periode|default:"Belum ada" }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Calon terpilih</div>
+        <div class="value">{{ calon_terpilih }} KK</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Total kuota</div>
+        <div class="value">{{ total_kuota }} KK</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Alur kerja periode berjalan</h3>
+    <p class="desc">Tahapan yang menjadi tugas Staf Desa dan Perangkat Desa.</p>
+    <div class="workflow-item">
+        <span>1. Impor data penduduk</span>
+        <span class="badge {% if total_kk > 0 %}badge-done{% else %}badge-wait{% endif %}">
+            {% if total_kk > 0 %}Selesai{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>2. Buat periode dan kuota dusun</span>
+        <span class="badge {% if periode_aktif and total_kuota > 0 %}badge-done{% else %}badge-wait{% endif %}">
+            {% if periode_aktif and total_kuota > 0 %}Selesai{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>3. Pilih KK calon penerima</span>
+        <span class="badge {% if calon_terpilih > 0 %}badge-prog{% else %}badge-wait{% endif %}">
+            {% if calon_terpilih > 0 %}Sedang berjalan{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>4. Penilaian dan TOPSIS oleh Perangkat Desa</span>
+        <span class="badge {% if sudah_topsis %}badge-done{% else %}badge-wait{% endif %}">
+            {% if sudah_topsis %}Selesai{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>5. Lihat hasil dan cetak laporan</span>
+        <span class="badge {% if sudah_topsis %}badge-prog{% else %}badge-wait{% endif %}">
+            {% if sudah_topsis %}Siap dicetak{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+</div>
+{% endblock %}

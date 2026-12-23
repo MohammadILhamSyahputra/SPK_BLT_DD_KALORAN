@@ -1,0 +1,55 @@
+{% extends 'spk_blt_dd/base.html' %}
+{% block title %}Dashboard Perangkat Desa - SPK BLT-DD{% endblock %}
+{% block content %}
+<h2 class="page-title">Dashboard Perangkat Desa</h2>
+<p class="page-sub">Ringkasan kriteria, pembobotan AHP, verifikasi calon, dan perhitungan TOPSIS.</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">Kriteria aktif</div>
+        <div class="value">{{ total_kriteria }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Status AHP</div>
+        <div class="value" style="font-size: 16px;">{% if ahp_konsisten %}Konsisten{% else %}Belum dihitung{% endif %}
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Calon terverifikasi</div>
+        <div class="value">{{ calon_terverifikasi }} KK</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Total kuota</div>
+        <div class="value">{{ total_kuota }} KK</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Alur kerja Perangkat Desa</h3>
+    <p class="desc">Tahapan pembobotan, verifikasi, penilaian, dan penetapan penerima BLT-DD.</p>
+    <div class="workflow-item">
+        <span>1. Kelola kriteria dan sub kriteria</span>
+        <span class="badge {% if total_kriteria > 0 %}badge-done{% else %}badge-wait{% endif %}">
+            {% if total_kriteria > 0 %}Selesai{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>2. Perbandingan berpasangan AHP (CR ≤ 0,1)</span>
+        <span class="badge {% if ahp_konsisten %}badge-done{% else %}badge-wait{% endif %}">
+            {% if ahp_konsisten %}Selesai{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>3. Verifikasi calon & input penilaian</span>
+        <span class="badge {% if calon_terverifikasi > 0 %}badge-prog{% else %}badge-wait{% endif %}">
+            {% if calon_terverifikasi > 0 %}Sedang berjalan{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+    <div class="workflow-item">
+        <span>4. Perhitungan TOPSIS & penetapan penerima</span>
+        <span class="badge {% if sudah_topsis %}badge-done{% else %}badge-wait{% endif %}">
+            {% if sudah_topsis %}Selesai{% else %}Menunggu{% endif %}
+        </span>
+    </div>
+</div>
+{% endblock %}

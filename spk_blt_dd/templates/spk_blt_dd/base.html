@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SPK BLT-DD Desa Kaloran{% endblock %}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f5;
+            display: flex;
+            min-height: 100vh;
+            color: #1f2937;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #0f3d2e;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .sidebar-brand h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .sidebar-brand p {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: #a7f3d0;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 12px 10px;
+            margin: 0;
+        }
+
+        .nav-menu li a {
+            display: block;
+            padding: 10px 14px;
+            color: #e5e7eb;
+            text-decoration: none;
+            font-size: 13.5px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+        }
+
+        .nav-menu li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-menu li a.active {
+            background: #1e6b52;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: #ffffff;
+            padding: 14px 28px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .topbar-user {
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .topbar-user a {
+            color: #b91c1c;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .content {
+            padding: 28px;
+        }
+
+        .page-title {
+            margin: 0 0 4px;
+            font-size: 22px;
+            color: #111827;
+        }
+
+        .page-sub {
+            margin: 0 0 22px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .stat-card .label {
+            font-size: 12.5px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #14533c;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+
+        .card p.desc {
+            margin: 0 0 16px;
+            font-size: 12.5px;
+            color: #6b7280;
+        }
+
+        .workflow-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 13.5px;
+        }
+
+        .workflow-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .badge-done {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-prog {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-wait {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>SPK BLT-DD</h1>
+            <p>Desa Kaloran · {% if role == 'PERANGKAT_DESA' %}Perangkat Desa{% else %}Staf Desa{% endif %}</p>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="{% url 'dashboard' %}" class="active">Dashboard</a></li>
+            {% if role == 'STAF_DESA' %}
+            <li><a href="#">Data Kepala Keluarga</a></li>
+            <li><a href="#">Periode dan Kuota</a></li>
+            <li><a href="#">Calon Penerima</a></li>
+            <li><a href="#">Hasil dan Laporan</a></li>
+            <li><a href="#">Riwayat Penerimaan</a></li>
+            {% else %}
+            <li><a href="#">Kriteria dan Sub Kriteria</a></li>
+            <li><a href="#">Perbandingan AHP</a></li>
+            <li><a href="#">Verifikasi Calon</a></li>
+            <li><a href="#">Penilaian Calon</a></li>
+            <li><a href="#">TOPSIS dan Rangking</a></li>
+            <li><a href="#">Penetapan Penerima</a></li>
+            <li><a href="#">Riwayat Penerimaan</a></li>
+            {% endif %}
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-title">SPK BLT-DD Desa Kaloran</div>
+            <div class="topbar-user">
+                {{ profil.nama_lengkap|default:request.user.username }}
+                ({% if role == 'PERANGKAT_DESA' %}Perangkat Desa{% else %}Staf Desa{% endif %})
+                <a href="{% url 'logout' %}">[Keluar]</a>
+            </div>
+        </header>
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - SPK BLT-DD Desa Kaloran</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #1f2937;
+        }
+
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 32px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo-box {
+            border: 1px dashed #9ca3af;
+            background: #f9fafb;
+            text-align: center;
+            padding: 18px 12px;
+            margin-bottom: 24px;
+            border-radius: 6px;
+        }
+
+        .logo-box h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #14533c;
+        }
+
+        .logo-box p {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #14533c;
+        }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            background: #14533c;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0f3d2e;
+        }
+
+        .error-msg {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .note {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #6b7280;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-card">
+        <div class="logo-box">
+            <h2>SPK BLT-DD</h2>
+            <p>Desa Kaloran · AHP-TOPSIS</p>
+        </div>
+
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="error-msg">{{ msg }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <label for="email">Alamat Email</label>
+            <input type="email" id="email" name="email" placeholder="Isi Alamat email" required>
+
+            <label for="password">Kata sandi</label>
+            <input type="password" id="password" name="password" placeholder="Isi kata sandi" required>
+
+            <button type="submit">Masuk</button>
+        </form>
+
+        <p class="note">Keterangan hak akses mengikuti akun</p>
+    </div>
+</body>
+
+</html>

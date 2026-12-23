@@ -6,7 +6,7 @@
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="label">Data penduduk (KK)</div>
+        <div class="label">Data kepala keluarga (KK)</div>
         <div class="value">{{ total_kk }}</div>
     </div>
     <div class="stat-card">
@@ -27,7 +27,7 @@
     <h3>Alur kerja periode berjalan</h3>
     <p class="desc">Tahapan yang menjadi tugas Staf Desa dan Perangkat Desa.</p>
     <div class="workflow-item">
-        <span>1. Impor data penduduk</span>
+        <span>1. Impor data kepala keluarga</span>
         <span class="badge {% if total_kk > 0 %}badge-done{% else %}badge-wait{% endif %}">
             {% if total_kk > 0 %}Selesai{% else %}Menunggu{% endif %}
         </span>

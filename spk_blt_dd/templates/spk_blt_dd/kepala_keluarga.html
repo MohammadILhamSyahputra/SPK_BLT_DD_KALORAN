@@ -1,0 +1,283 @@
+{% extends 'spk_blt_dd/base.html' %}
+{% block title %}Data Kepala Keluarga - SPK BLT-DD{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Data Kepala Keluarga</h2>
+        <p class="page-sub">Kelola data kepala keluarga Desa Kaloran beserta impor berkas Excel / SIAK.</p>
+    </div>
+    <a href="{% url 'kepala_keluarga_template_excel' %}" class="btn btn-outline">Unduh Template Excel</a>
+</div>
+
+<!-- Kartu Impor Data Kepala Keluarga -->
+<div class="card" style="margin-bottom: 20px;">
+    <h3>Impor Data Kepala Keluarga</h3>
+    <p class="desc">Unggah berkas Excel (.xlsx) atau data SIAK untuk menambahkan data kepala keluarga sekaligus.</p>
+
+    <form method="POST" action="{% url 'kepala_keluarga_import' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="file_excel" style="
+            display: block;
+            border: 1.5px dashed #9ca3af;
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 22px 16px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 14px;
+            color: #4b5563;
+            font-size: 13.5px;
+        " id="dropLabel">
+            <span id="fileNameText">Klik di sini untuk memilih berkas Excel (.xlsx)</span>
+            <input type="file" id="file_excel" name="file_excel" accept=".xlsx,.xls" style="display: none;" required
+                onchange="document.getElementById('fileNameText').textContent = this.files[0] ? 'Berkas terpilih: ' + this.files[0].name : 'Klik di sini untuk memilih berkas Excel (.xlsx)'">
+        </label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('file_excel').click()">Pilih berkas</button>
+            <button type="submit" class="btn btn-primary">Impor data</button>
+        </div>
+    </form>
+</div>
+
+<!-- Kartu Daftar Kepala Keluarga -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+        <div>
+            <h3>Daftar Kepala Keluarga</h3>
+            <p class="desc" style="margin-bottom: 0;">Cari, tambah, ubah, atau nonaktifkan/hapus data kepala keluarga.</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openCreateKKModal()">+ Tambah Kepala Keluarga</button>
+    </div>
+
+    <form method="GET" style="display: grid; grid-template-columns: 1.6fr 1fr 0.8fr auto; gap: 10px; margin-bottom: 18px;">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari NIK / No. KK / Nama Kepala Keluarga...">
+        <select name="dusun" class="form-control" onchange="this.form.submit()">
+            <option value="">Semua dusun</option>
+            {% for d in dusun_list %}
+            <option value="{{ d.id_dusun }}" {% if dusun_filter == d.id_dusun|stringformat:"s" %}selected{% endif %}>{{ d.nama_dusun }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" class="form-control" onchange="this.form.submit()">
+            <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif</option>
+            <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+            <option value="semua" {% if status_filter == 'semua' %}selected{% endif %}>Semua status</option>
+        </select>
+        <button type="submit" class="btn btn-outline">Cari</button>
+    </form>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>No. KK</th>
+                    <th>NIK Kepala Keluarga</th>
+                    <th>Nama Kepala Keluarga</th>
+                    <th>Dusun</th>
+                    <th>Jml Anggota</th>
+                    <th>Alamat (RT/RW)</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kk in page_obj %}
+                <tr>
+                    <td><code>{{ kk.no_kk }}</code></td>
+                    <td><code>{{ kk.nik_kepala_keluarga }}</code></td>
+                    <td><strong>{{ kk.nama_kepala_keluarga }}</strong></td>
+                    <td>{{ kk.dusun.nama_dusun }}</td>
+                    <td>{{ kk.jumlah_anggota }} orang</td>
+                    <td>{{ kk.alamat }} <span style="color: #6b7280;">(RT {{ kk.rt }}/RW {{ kk.rw }})</span></td>
+                    <td>
+                        {% if kk.status_aktif %}
+                        <span class="badge badge-done">Aktif</span>
+                        {% else %}
+                        <span class="badge badge-wait">Nonaktif</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <button type="button" class="btn btn-outline btn-sm"
+                            onclick="openEditKKModal(
+                                '{{ kk.id_kk }}',
+                                '{{ kk.no_kk|escapejs }}',
+                                '{{ kk.nik_kepala_keluarga|escapejs }}',
+                                '{{ kk.nama_kepala_keluarga|escapejs }}',
+                                '{{ kk.dusun_id }}',
+                                '{{ kk.jumlah_anggota }}',
+                                '{{ kk.alamat|escapejs }}',
+                                '{{ kk.rt|escapejs }}',
+                                '{{ kk.rw|escapejs }}'
+                            )">Ubah</button>
+                        {% if kk.status_aktif %}
+                        <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c; border-color: #fecaca;"
+                            onclick="openDeleteKKModal('{{ kk.id_kk }}', '{{ kk.nama_kepala_keluarga|escapejs }}')">Hapus</button>
+                        {% else %}
+                        <form method="POST" action="{% url 'kepala_keluarga_delete' kk.id_kk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="aksi" value="aktifkan">
+                            <button type="submit" class="btn btn-outline btn-sm" style="color: #065f46; border-color: #a7f3d0;">Aktifkan</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 28px; color: #6b7280;">
+                        Belum ada data kepala keluarga yang sesuai dengan filter.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination & Info -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 13px; color: #6b7280;">
+        <div>
+            Menampilkan {{ page_obj|length }} dari {{ page_obj.paginator.count }} data (Total KK aktif: {{ total_semua_kk }})
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div style="display: flex; gap: 6px; align-items: center;">
+            {% if page_obj.has_previous %}
+            <a class="btn btn-outline btn-sm" href="?q={{ q }}&dusun={{ dusun_filter }}&status={{ status_filter }}&page={{ page_obj.previous_page_number }}">Sebelumnya</a>
+            {% endif %}
+            <span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a class="btn btn-outline btn-sm" href="?q={{ q }}&dusun={{ dusun_filter }}&status={{ status_filter }}&page={{ page_obj.next_page_number }}">Berikutnya</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Tambah / Ubah Kepala Keluarga -->
+<div class="modal-backdrop" id="kkModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="kkModalTitle">Tambah Kepala Keluarga</h3>
+            <p>Isi data sesuai Kartu Keluarga (16 digit No. KK dan NIK).</p>
+        </div>
+        <form method="POST" id="kkForm" action="{% url 'kepala_keluarga_create' %}">
+            {% csrf_token %}
+            <div class="modal-grid-2" style="margin-bottom: 14px;">
+                <div>
+                    <label class="form-label" for="kk_no_kk">No. KK</label>
+                    <input type="text" id="kk_no_kk" name="no_kk" class="form-control" maxlength="16" minlength="16" pattern="\d{16}" placeholder="16 digit No. KK" required>
+                </div>
+                <div>
+                    <label class="form-label" for="kk_nik">NIK Kepala Keluarga</label>
+                    <input type="text" id="kk_nik" name="nik_kepala_keluarga" class="form-control" maxlength="16" minlength="16" pattern="\d{16}" placeholder="16 digit NIK" required>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label class="form-label" for="kk_nama">Nama Kepala Keluarga</label>
+                <input type="text" id="kk_nama" name="nama_kepala_keluarga" class="form-control" maxlength="100" placeholder="Nama lengkap sesuai KK" required>
+            </div>
+
+            <div class="modal-grid-2" style="margin-bottom: 14px;">
+                <div>
+                    <label class="form-label" for="kk_dusun">Dusun</label>
+                    <select id="kk_dusun" name="dusun" class="form-control" required>
+                        <option value="">Pilih dusun...</option>
+                        {% for d in dusun_list %}
+                        <option value="{{ d.id_dusun }}">{{ d.nama_dusun }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="kk_jml">Jumlah Anggota Keluarga</label>
+                    <input type="number" id="kk_jml" name="jumlah_anggota" class="form-control" min="1" value="1" required>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label class="form-label" for="kk_alamat">Alamat</label>
+                <input type="text" id="kk_alamat" name="alamat" class="form-control" maxlength="255" placeholder="Nama jalan / dukuh" required>
+            </div>
+
+            <div class="modal-grid-2">
+                <div>
+                    <label class="form-label" for="kk_rt">RT</label>
+                    <input type="text" id="kk_rt" name="rt" class="form-control" maxlength="5" placeholder="Contoh: 001" required>
+                </div>
+                <div>
+                    <label class="form-label" for="kk_rw">RW</label>
+                    <input type="text" id="kk_rw" name="rw" class="form-control" maxlength="5" placeholder="Contoh: 002" required>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('kkModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus / Nonaktifkan -->
+<div class="modal-backdrop" id="deleteKKModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Hapus / Nonaktifkan Data?</h3>
+            <p id="deleteKKText">Data Kepala Keluarga akan dihapus dari daftar aktif.</p>
+        </div>
+        <form method="POST" id="deleteKKForm">
+            {% csrf_token %}
+            <div style="margin-bottom: 14px;">
+                <label class="form-label" for="delete_aksi">Tindakan</label>
+                <select name="aksi" id="delete_aksi" class="form-control">
+                    <option value="nonaktifkan">Nonaktifkan saja (data riwayat tetap aman)</option>
+                    <option value="hapus">Hapus permanen (jika belum memiliki riwayat BLT-DD)</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteKKModal')">Batal</button>
+                <button type="submit" class="btn btn-danger">Ya, Lanjutkan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+    function openCreateKKModal() {
+        document.getElementById('kkModalTitle').textContent = 'Tambah Kepala Keluarga';
+        document.getElementById('kkForm').action = "{% url 'kepala_keluarga_create' %}";
+        document.getElementById('kk_no_kk').value = '';
+        document.getElementById('kk_nik').value = '';
+        document.getElementById('kk_nama').value = '';
+        document.getElementById('kk_dusun').value = '';
+        document.getElementById('kk_jml').value = '1';
+        document.getElementById('kk_alamat').value = '';
+        document.getElementById('kk_rt').value = '';
+        document.getElementById('kk_rw').value = '';
+        openModal('kkModal');
+    }
+    function openEditKKModal(id, noKk, nik, nama, dusunId, jml, alamat, rt, rw) {
+        document.getElementById('kkModalTitle').textContent = 'Ubah Kepala Keluarga';
+        document.getElementById('kkForm').action = "/kepala-keluarga/" + id + "/ubah/";
+        document.getElementById('kk_no_kk').value = noKk;
+        document.getElementById('kk_nik').value = nik;
+        document.getElementById('kk_nama').value = nama;
+        document.getElementById('kk_dusun').value = dusunId;
+        document.getElementById('kk_jml').value = jml;
+        document.getElementById('kk_alamat').value = alamat;
+        document.getElementById('kk_rt').value = rt;
+        document.getElementById('kk_rw').value = rw;
+        openModal('kkModal');
+    }
+    function openDeleteKKModal(id, nama) {
+        document.getElementById('deleteKKForm').action = "/kepala-keluarga/" + id + "/hapus/";
+        document.getElementById('deleteKKText').textContent =
+            'Pilih tindakan untuk data Kepala Keluarga "' + nama + '".';
+        openModal('deleteKKModal');
+    }
+</script>
+{% endblock %}
+

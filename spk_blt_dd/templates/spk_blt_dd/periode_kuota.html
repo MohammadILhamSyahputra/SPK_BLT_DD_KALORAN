@@ -1,0 +1,331 @@
+{% extends 'spk_blt_dd/base.html' %}
+{% block title %}Periode BLT-DD dan Kuota Dusun - SPK BLT-DD{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Periode BLT-DD dan Kuota Dusun</h2>
+        <p class="page-sub">Kelola periode penyaluran BLT-DD dan alokasi kuota penerima per dusun.</p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start;">
+    <!-- Kartu Kiri: Daftar Periode -->
+    <div class="card">
+        <h3>Daftar Periode</h3>
+        <p class="desc">Klik <strong>Lihat</strong> untuk menampilkan kuota periode pada kartu kanan. Baris hijau muda adalah periode yang sedang dilihat.</p>
+
+        <div class="table-wrap" style="margin-bottom: 16px;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Periode</th>
+                        <th>Tahun</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in periode_list %}
+                    <tr class="{% if selected_periode and selected_periode.id_periode == p.id_periode %}row-selected{% endif %}">
+                        <td>
+                            <strong>{{ p.nama_periode }}</strong><br>
+                            <span style="font-size: 11.5px; color: #6b7280;">{{ p.tanggal_mulai|date:"d M Y" }} &ndash; {{ p.tanggal_selesai|date:"d M Y" }}</span>
+                        </td>
+                        <td>{{ p.tahun }}</td>
+                        <td>
+                            {% if p.status_periode == 'AKTIF' %}
+                            <span class="badge badge-done">Aktif</span>
+                            {% elif p.status_periode == 'DRAFT' %}
+                            <span class="badge badge-prog">Draft</span>
+                            {% else %}
+                            <span class="badge badge-wait">Ditutup</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <a href="?periode={{ p.id_periode }}" class="btn btn-outline btn-sm">Lihat</a>
+                            {% if p.status_periode != 'SELESAI' %}
+                            <button type="button" class="btn btn-outline btn-sm"
+                                onclick="openEditPeriodeModal(
+                                    '{{ p.id_periode }}',
+                                    '{{ p.nama_periode|escapejs }}',
+                                    '{{ p.tahun }}',
+                                    '{{ p.tanggal_mulai|date:"Y-m-d" }}',
+                                    '{{ p.tanggal_selesai|date:"Y-m-d" }}',
+                                    '{{ p.status_periode }}'
+                                )">Ubah</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c; border-color: #fecaca;"
+                                onclick="openClosePeriodeModal('{{ p.id_periode }}', '{{ p.nama_periode|escapejs }}')">Tutup</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 24px; color: #6b7280;">
+                            Belum ada periode BLT-DD.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="openCreatePeriodeModal()">+ Tambah periode</button>
+    </div>
+
+    <!-- Kartu Kanan: Kuota Penerima per Dusun -->
+    <div class="card">
+        <h3>Kuota Penerima per Dusun</h3>
+        {% if selected_periode %}
+        <p class="desc">
+            Periode dilihat: <strong>{{ selected_periode.nama_periode }}</strong>
+            ({{ selected_periode.get_status_periode_display }}).
+            {% if selected_periode.status_periode == 'SELESAI' %}
+            Periode sudah ditutup sehingga kuota hanya dapat dilihat.
+            {% else %}
+            Kuota periode aktif/draft dapat ditambah, diubah, dan dihapus.
+            {% endif %}
+        </p>
+
+        <div class="table-wrap" style="margin-bottom: 14px;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Dusun</th>
+                        <th>Kuota (KK)</th>
+                        {% if selected_periode.status_periode != 'SELESAI' %}
+                        <th style="text-align: right;">Aksi</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in kuota_list %}
+                    <tr>
+                        <td><strong>{{ k.dusun.nama_dusun }}</strong></td>
+                        <td>{{ k.jumlah_kuota }} KK</td>
+                        {% if selected_periode.status_periode != 'SELESAI' %}
+                        <td style="text-align: right; white-space: nowrap;">
+                            <button type="button" class="btn btn-outline btn-sm"
+                                onclick="openEditKuotaModal('{{ k.id_kuota }}', '{{ k.dusun.nama_dusun|escapejs }}', '{{ k.jumlah_kuota }}')">Ubah</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c; border-color: #fecaca;"
+                                onclick="openDeleteKuotaModal('{{ k.id_kuota }}', '{{ k.dusun.nama_dusun|escapejs }}')">Hapus</button>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if selected_periode.status_periode != 'SELESAI' %}3{% else %}2{% endif %}" style="text-align: center; padding: 24px; color: #6b7280;">
+                            Belum ada kuota dusun pada periode ini.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="font-size: 13.5px; font-weight: 600; color: #14533c; margin-bottom: 14px;">
+            Total kuota: {{ total_kuota }} KK
+        </div>
+
+        {% if selected_periode.status_periode != 'SELESAI' %}
+            {% if available_dusun %}
+            <button type="button" class="btn btn-primary" onclick="openCreateKuotaModal()">+ Tambah kuota dusun</button>
+            {% else %}
+            <span style="font-size: 12.5px; color: #6b7280;">Seluruh dusun sudah memiliki kuota pada periode ini.</span>
+            {% endif %}
+        {% endif %}
+        {% else %}
+        <p class="desc">Silakan tambah periode BLT-DD terlebih dahulu untuk mengatur kuota per dusun.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Tambah / Ubah Periode -->
+<div class="modal-backdrop" id="periodeModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="periodeModalTitle">Tambah Periode</h3>
+            <p>Hanya satu periode yang boleh berstatus Aktif pada satu waktu.</p>
+        </div>
+        <form method="POST" id="periodeForm" action="{% url 'periode_create' %}">
+            {% csrf_token %}
+            <div style="margin-bottom: 14px;">
+                <label class="form-label" for="p_nama">Nama periode</label>
+                <input type="text" id="p_nama" name="nama_periode" class="form-control" maxlength="50" placeholder="Contoh: Tahap I (Januari - Maret)" required>
+            </div>
+            <div class="modal-grid-2" style="margin-bottom: 14px;">
+                <div>
+                    <label class="form-label" for="p_tahun">Tahun</label>
+                    <input type="number" id="p_tahun" name="tahun" class="form-control" min="2000" max="2100" value="2026" required>
+                </div>
+                <div>
+                    <label class="form-label" for="p_status">Status</label>
+                    <select id="p_status" name="status_periode" class="form-control">
+                        <option value="AKTIF">Aktif</option>
+                        <option value="DRAFT">Draft</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-grid-2">
+                <div>
+                    <label class="form-label" for="p_mulai">Tanggal mulai</label>
+                    <input type="date" id="p_mulai" name="tanggal_mulai" class="form-control" required>
+                </div>
+                <div>
+                    <label class="form-label" for="p_selesai">Tanggal selesai</label>
+                    <input type="date" id="p_selesai" name="tanggal_selesai" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('periodeModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Tutup Periode -->
+<div class="modal-backdrop" id="closePeriodeModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Tutup Periode?</h3>
+            <p id="closePeriodeText">Setelah ditutup, periode dan kuotanya tidak dapat diubah kembali.</p>
+        </div>
+        <form method="POST" id="closePeriodeForm">
+            {% csrf_token %}
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('closePeriodeModal')">Batal</button>
+                <button type="submit" class="btn btn-danger">Ya, Tutup Periode</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Tambah Kuota Dusun -->
+{% if selected_periode %}
+<div class="modal-backdrop" id="createKuotaModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Tambah Kuota Dusun</h3>
+            <p>Atur kuota penerima untuk periode {{ selected_periode.nama_periode }}.</p>
+        </div>
+        <form method="POST" action="{% url 'kuota_dusun_create' %}">
+            {% csrf_token %}
+            <input type="hidden" name="periode" value="{{ selected_periode.id_periode }}">
+            <div style="margin-bottom: 14px;">
+                <label class="form-label" for="k_dusun">Dusun</label>
+                <select id="k_dusun" name="dusun" class="form-control" required>
+                    {% for d in available_dusun %}
+                    <option value="{{ d.id_dusun }}">{{ d.nama_dusun }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="k_jumlah">Kuota (KK)</label>
+                <input type="number" id="k_jumlah" name="jumlah_kuota" class="form-control" min="0" placeholder="Contoh: 5" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('createKuotaModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Ubah Kuota Dusun -->
+<div class="modal-backdrop" id="editKuotaModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Ubah Kuota Dusun</h3>
+            <p id="editKuotaSubtitle">Perbarui jumlah kuota penerima.</p>
+        </div>
+        <form method="POST" id="editKuotaForm">
+            {% csrf_token %}
+            <div>
+                <label class="form-label" for="edit_k_jumlah">Kuota (KK)</label>
+                <input type="number" id="edit_k_jumlah" name="jumlah_kuota" class="form-control" min="0" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('editKuotaModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Kuota -->
+<div class="modal-backdrop" id="deleteKuotaModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Hapus Kuota Dusun?</h3>
+            <p id="deleteKuotaText">Data kuota akan dihapus dan tidak dapat dikembalikan.</p>
+        </div>
+        <form method="POST" id="deleteKuotaForm">
+            {% csrf_token %}
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteKuotaModal')">Batal</button>
+                <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 960px) {
+        .content > div[style*="grid-template-columns: 1.15fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+    function openCreatePeriodeModal() {
+        document.getElementById('periodeModalTitle').textContent = 'Tambah Periode';
+        document.getElementById('periodeForm').action = "{% url 'periode_create' %}";
+        document.getElementById('p_nama').value = '';
+        document.getElementById('p_tahun').value = '2026';
+        document.getElementById('p_status').value = 'AKTIF';
+        document.getElementById('p_mulai').value = '';
+        document.getElementById('p_selesai').value = '';
+        openModal('periodeModal');
+    }
+    function openEditPeriodeModal(id, nama, tahun, mulai, selesai, status) {
+        document.getElementById('periodeModalTitle').textContent = 'Ubah Periode';
+        document.getElementById('periodeForm').action = "/periode-kuota/periode/" + id + "/ubah/";
+        document.getElementById('p_nama').value = nama;
+        document.getElementById('p_tahun').value = tahun;
+        document.getElementById('p_mulai').value = mulai;
+        document.getElementById('p_selesai').value = selesai;
+        document.getElementById('p_status').value = status;
+        openModal('periodeModal');
+    }
+    function openClosePeriodeModal(id, nama) {
+        document.getElementById('closePeriodeForm').action = "/periode-kuota/periode/" + id + "/tutup/";
+        document.getElementById('closePeriodeText').textContent =
+            'Periode "' + nama + '" akan ditutup. Setelah ditutup, data periode dan kuota hanya dapat dilihat.';
+        openModal('closePeriodeModal');
+    }
+    function openCreateKuotaModal() {
+        openModal('createKuotaModal');
+    }
+    function openEditKuotaModal(id, dusunName, jumlah) {
+        document.getElementById('editKuotaForm').action = "/periode-kuota/kuota/" + id + "/ubah/";
+        document.getElementById('editKuotaSubtitle').textContent = 'Dusun: ' + dusunName;
+        document.getElementById('edit_k_jumlah').value = jumlah;
+        openModal('editKuotaModal');
+    }
+    function openDeleteKuotaModal(id, dusunName) {
+        document.getElementById('deleteKuotaForm').action = "/periode-kuota/kuota/" + id + "/hapus/";
+        document.getElementById('deleteKuotaText').textContent =
+            'Kuota untuk "' + dusunName + '" akan dihapus dan tidak dapat dikembalikan.';
+        openModal('deleteKuotaModal');
+    }
+</script>
+{% endblock %}
+

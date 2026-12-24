@@ -402,6 +402,216 @@
             color: #4b5563;
         }
 
+        /* Shared Buttons, Forms, Tables, Alerts & Modals */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .btn-primary {
+            background: #14533c;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #0f3d2e;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: #1f2937;
+            border-color: #d1d5db;
+        }
+
+        .btn-outline:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #111827;
+            background: #ffffff;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #14533c;
+            box-shadow: 0 0 0 3px rgba(20, 83, 60, 0.12);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        table.data-table th {
+            text-align: left;
+            padding: 11px 12px;
+            background: #f9fafb;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 700;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+
+        table.data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f3f4f6;
+            color: #1f2937;
+            vertical-align: middle;
+        }
+
+        table.data-table tr:hover td {
+            background: #f9fafb;
+        }
+
+        table.data-table tr.row-selected td {
+            background: #ecfdf5;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            margin-bottom: 16px;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.55);
+            z-index: 60;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 580px;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-dialog.sm {
+            max-width: 440px;
+        }
+
+        .modal-header {
+            margin-bottom: 18px;
+        }
+
+        .modal-header h3 {
+            margin: 0 0 4px;
+            font-size: 18px;
+            color: #111827;
+        }
+
+        .modal-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .modal-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .modal-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -472,10 +682,10 @@
 
         <div class="nav-section-label">Menu Utama</div>
         <ul class="nav-menu">
-            <li><a href="{% url 'dashboard' %}" class="active">Dashboard</a></li>
+            <li><a href="{% url 'dashboard' %}" class="{% if not active_menu or active_menu == 'dashboard' %}active{% endif %}">Dashboard</a></li>
             {% if role == 'STAF_DESA' %}
-            <li><a href="#">Data Kepala Keluarga</a></li>
-            <li><a href="#">Periode dan Kuota</a></li>
+            <li><a href="{% url 'kepala_keluarga_list' %}" class="{% if active_menu == 'kepala_keluarga' %}active{% endif %}">Data Kepala Keluarga</a></li>
+            <li><a href="{% url 'periode_kuota' %}" class="{% if active_menu == 'periode_kuota' %}active{% endif %}">Periode dan Kuota</a></li>
             <li><a href="#">Calon Penerima</a></li>
             <li><a href="#">Hasil dan Laporan</a></li>
             <li><a href="#">Riwayat Penerimaan</a></li>
@@ -513,6 +723,13 @@
             </div>
         </header>
         <main class="content">
+            {% if messages %}
+            {% for msg in messages %}
+            <div class="alert alert-{% if 'error' in msg.tags %}error{% elif 'warning' in msg.tags %}warning{% elif 'success' in msg.tags %}success{% else %}info{% endif %}">
+                {{ msg }}
+            </div>
+            {% endfor %}
+            {% endif %}
             {% block content %}{% endblock %}
         </main>
     </div>

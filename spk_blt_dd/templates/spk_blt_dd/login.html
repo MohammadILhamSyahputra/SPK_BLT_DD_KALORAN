@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="id">
 
@@ -68,26 +69,36 @@
             pointer-events: none;
         }
 
-        .brand-badge {
-            display: inline-flex;
+        .brand-header {
+            display: flex;
             align-items: center;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(167, 243, 208, 0.25);
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #d1fae5;
-            width: fit-content;
+            gap: 14px;
             margin-bottom: 24px;
         }
 
-        .brand-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #6ee7b7;
+        .brand-logo {
+            width: 52px;
+            height: auto;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand-text .gov-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.01em;
+        }
+
+        .brand-text .gov-loc {
+            font-size: 12.5px;
+            color: #a7f3d0;
         }
 
         .info-header h1 {
@@ -339,9 +350,12 @@
         <!-- Kiri: Keterangan Desa Kaloran & Penjelasan BLT-DD -->
         <section class="info-panel">
             <div class="info-inner">
-                <div class="brand-badge">
-                    <span class="brand-dot"></span>
-                    Pemerintah Desa Kaloran · Kec. Ngronggot, Kab. Nganjuk
+                <div class="brand-header">
+                    <img src="{% static 'spk_blt_dd/img/logo-nganjuk.png' %}" alt="Logo Kabupaten Nganjuk" class="brand-logo">
+                    <div class="brand-text">
+                        <span class="gov-name">Pemerintah Desa Kaloran</span>
+                        <span class="gov-loc">Kecamatan Ngronggot &middot; Kabupaten Nganjuk</span>
+                    </div>
                 </div>
 
                 <div class="info-header">

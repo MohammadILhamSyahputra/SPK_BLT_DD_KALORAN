@@ -1,52 +1,86 @@
 {% extends 'spk_blt_dd/base.html' %}
 {% block title %}Dashboard Perangkat Desa - SPK BLT-DD{% endblock %}
 {% block content %}
-<h2 class="page-title">Dashboard Perangkat Desa</h2>
-<p class="page-sub">Ringkasan kriteria, pembobotan AHP, verifikasi calon, dan perhitungan TOPSIS.</p>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Dashboard Perangkat Desa</h2>
+        <p class="page-sub">Ringkasan kriteria, pembobotan AHP, verifikasi calon, dan perhitungan TOPSIS.</p>
+    </div>
+    {% if periode_aktif %}
+    <div class="period-pill">
+        <span class="dot"></span>
+        Periode Aktif: {{ periode_aktif.nama_periode }} ({{ periode_aktif.tahun }})
+    </div>
+    {% else %}
+    <div class="period-pill empty">
+        <span class="dot"></span>
+        Belum ada periode aktif
+    </div>
+    {% endif %}
+</div>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="label">Kriteria aktif</div>
+        <div class="label">Kriteria Aktif</div>
         <div class="value">{{ total_kriteria }}</div>
+        <div class="hint">Parameter penilaian kelayakan</div>
     </div>
     <div class="stat-card">
-        <div class="label">Status AHP</div>
-        <div class="value" style="font-size: 16px;">{% if ahp_konsisten %}Konsisten{% else %}Belum dihitung{% endif %}
-        </div>
+        <div class="label">Status Bobot AHP</div>
+        <div class="value" style="font-size: 18px;">{% if ahp_konsisten %}Konsisten{% else %}Belum dihitung{% endif %}</div>
+        <div class="hint">{% if ahp_konsisten %}CR &le; 0,1 memenuhi syarat{% else %}Perlu perbandingan berpasangan{% endif %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Calon terverifikasi</div>
-        <div class="value">{{ calon_terverifikasi }} KK</div>
+        <div class="label">Calon Terverifikasi</div>
+        <div class="value">{{ calon_terverifikasi }} <span style="font-size: 15px; font-weight: 600;">KK</span></div>
+        <div class="hint">Dari {{ calon_terpilih }} calon diajukan</div>
     </div>
     <div class="stat-card">
-        <div class="label">Total kuota</div>
-        <div class="value">{{ total_kuota }} KK</div>
+        <div class="label">Total Kuota Dusun</div>
+        <div class="value">{{ total_kuota }} <span style="font-size: 15px; font-weight: 600;">KK</span></div>
+        <div class="hint">Akumulasi 4 dusun</div>
     </div>
 </div>
 
 <div class="card">
-    <h3>Alur kerja Perangkat Desa</h3>
+    <h3>Alur Kerja Perangkat Desa</h3>
     <p class="desc">Tahapan pembobotan, verifikasi, penilaian, dan penetapan penerima BLT-DD.</p>
+
     <div class="workflow-item">
-        <span>1. Kelola kriteria dan sub kriteria</span>
+        <div class="step-info">
+            <span class="step-num">1</span>
+            <span class="step-title">Kelola kriteria dan sub kriteria beserta skornya</span>
+        </div>
         <span class="badge {% if total_kriteria > 0 %}badge-done{% else %}badge-wait{% endif %}">
             {% if total_kriteria > 0 %}Selesai{% else %}Menunggu{% endif %}
         </span>
     </div>
+
     <div class="workflow-item">
-        <span>2. Perbandingan berpasangan AHP (CR ≤ 0,1)</span>
+        <div class="step-info">
+            <span class="step-num">2</span>
+            <span class="step-title">Perbandingan berpasangan AHP (CR &le; 0,1)</span>
+        </div>
         <span class="badge {% if ahp_konsisten %}badge-done{% else %}badge-wait{% endif %}">
             {% if ahp_konsisten %}Selesai{% else %}Menunggu{% endif %}
         </span>
     </div>
+
     <div class="workflow-item">
-        <span>3. Verifikasi calon & input penilaian</span>
+        <div class="step-info">
+            <span class="step-num">3</span>
+            <span class="step-title">Verifikasi calon penerima &amp; input penilaian kriteria</span>
+        </div>
         <span class="badge {% if calon_terverifikasi > 0 %}badge-prog{% else %}badge-wait{% endif %}">
             {% if calon_terverifikasi > 0 %}Sedang berjalan{% else %}Menunggu{% endif %}
         </span>
     </div>
+
     <div class="workflow-item">
-        <span>4. Perhitungan TOPSIS & penetapan penerima</span>
+        <div class="step-info">
+            <span class="step-num">4</span>
+            <span class="step-title">Perhitungan TOPSIS per dusun &amp; penetapan penerima</span>
+        </div>
         <span class="badge {% if sudah_topsis %}badge-done{% else %}badge-wait{% endif %}">
             {% if sudah_topsis %}Selesai{% else %}Menunggu{% endif %}
         </span>

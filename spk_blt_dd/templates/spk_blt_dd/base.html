@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="id">
 
@@ -19,62 +20,102 @@
             color: #1f2937;
         }
 
+        /* Sidebar */
         .sidebar {
-            width: 240px;
-            background: #0f3d2e;
+            width: 260px;
+            background: linear-gradient(180deg, #0f3d2e 0%, #0b2e23 100%);
             color: #ffffff;
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
+            transition: transform 0.25s ease;
+            z-index: 40;
         }
 
         .sidebar-brand {
-            padding: 20px;
+            padding: 20px 18px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .sidebar-brand h1 {
+        .sidebar-logo {
+            width: 38px;
+            height: auto;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+        }
+
+        .sidebar-brand-text h1 {
             margin: 0;
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #ffffff;
         }
 
-        .sidebar-brand p {
-            margin: 4px 0 0;
-            font-size: 12px;
+        .sidebar-brand-text p {
+            margin: 3px 0 0;
+            font-size: 11.5px;
             color: #a7f3d0;
+        }
+
+        .nav-section-label {
+            padding: 16px 18px 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(167, 243, 208, 0.65);
         }
 
         .nav-menu {
             list-style: none;
-            padding: 12px 10px;
+            padding: 4px 12px 16px;
             margin: 0;
+            flex: 1;
         }
 
         .nav-menu li a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             padding: 10px 14px;
-            color: #e5e7eb;
+            color: #d1d5db;
             text-decoration: none;
             font-size: 13.5px;
-            border-radius: 6px;
+            font-weight: 500;
+            border-radius: 8px;
             margin-bottom: 4px;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .nav-menu li a:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.09);
+            color: #ffffff;
         }
 
         .nav-menu li a.active {
             background: #1e6b52;
             color: #ffffff;
             font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
 
+        .sidebar-footer {
+            padding: 14px 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 11.5px;
+            color: rgba(209, 250, 229, 0.7);
+        }
+
+        /* Main Area */
         .main-wrapper {
             flex: 1;
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
 
         .topbar {
@@ -84,6 +125,27 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 16px;
+            cursor: pointer;
+            color: #374151;
         }
 
         .topbar-title {
@@ -93,74 +155,181 @@
         }
 
         .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             font-size: 13px;
             color: #374151;
         }
 
-        .topbar-user a {
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 5px 12px 5px 6px;
+            border-radius: 999px;
+        }
+
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #14533c;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .user-role {
+            font-size: 11.5px;
+            color: #6b7280;
+        }
+
+        .btn-logout {
             color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 6px 12px;
+            border-radius: 6px;
             text-decoration: none;
+            font-size: 12.5px;
             font-weight: 600;
-            margin-left: 10px;
+            transition: background-color 0.15s;
+        }
+
+        .btn-logout:hover {
+            background: #fee2e2;
         }
 
         .content {
             padding: 28px;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Page Header & Banner */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
         }
 
         .page-title {
             margin: 0 0 4px;
-            font-size: 22px;
+            font-size: 24px;
+            font-weight: 700;
             color: #111827;
+            letter-spacing: -0.01em;
         }
 
         .page-sub {
-            margin: 0 0 22px;
-            font-size: 13px;
+            margin: 0;
+            font-size: 13.5px;
             color: #6b7280;
         }
 
+        .period-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .period-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .period-pill.empty {
+            background: #fef3c7;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        .period-pill.empty .dot {
+            background: #f59e0b;
+        }
+
+        /* Stat Cards */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
+            gap: 18px;
             margin-bottom: 24px;
         }
 
         .stat-card {
             background: #ffffff;
             border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 18px;
+            border-top: 3px solid #14533c;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 61, 46, 0.08);
         }
 
         .stat-card .label {
             font-size: 12.5px;
+            font-weight: 600;
             color: #6b7280;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .stat-card .value {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: 700;
             color: #14533c;
+            line-height: 1.2;
         }
 
+        .stat-card .hint {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* Card & Workflow */
         .card {
             background: #ffffff;
             border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 20px;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         }
 
         .card h3 {
             margin: 0 0 6px;
-            font-size: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
         }
 
         .card p.desc {
-            margin: 0 0 16px;
-            font-size: 12.5px;
+            margin: 0 0 18px;
+            font-size: 13px;
             color: #6b7280;
         }
 
@@ -168,20 +337,54 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
+            gap: 12px;
+            padding: 14px 12px;
             border-bottom: 1px solid #f3f4f6;
             font-size: 13.5px;
+            border-radius: 8px;
+            transition: background-color 0.15s;
+        }
+
+        .workflow-item:hover {
+            background: #f9fafb;
         }
 
         .workflow-item:last-child {
             border-bottom: none;
         }
 
+        .step-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ecfdf5;
+            color: #14533c;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #a7f3d0;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
         .badge {
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 999px;
             font-size: 11.5px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .badge-done {
@@ -198,15 +401,76 @@
             background: #f3f4f6;
             color: #4b5563;
         }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 30;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 820px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .content {
+                padding: 20px 16px;
+            }
+
+            .topbar {
+                padding: 12px 16px;
+            }
+
+            .user-role {
+                display: none;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <aside class="sidebar">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <h1>SPK BLT-DD</h1>
-            <p>Desa Kaloran · {% if role == 'PERANGKAT_DESA' %}Perangkat Desa{% else %}Staf Desa{% endif %}</p>
+            <img src="{% static 'spk_blt_dd/img/logo-nganjuk.png' %}" alt="Logo Kab. Nganjuk" class="sidebar-logo">
+            <div class="sidebar-brand-text">
+                <h1>SPK BLT-DD</h1>
+                <p>Desa Kaloran · {% if role == 'PERANGKAT_DESA' %}Perangkat Desa{% else %}Staf Desa{% endif %}</p>
+            </div>
         </div>
+
+        <div class="nav-section-label">Menu Utama</div>
         <ul class="nav-menu">
             <li><a href="{% url 'dashboard' %}" class="active">Dashboard</a></li>
             {% if role == 'STAF_DESA' %}
@@ -225,21 +489,40 @@
             <li><a href="#">Riwayat Penerimaan</a></li>
             {% endif %}
         </ul>
+
+        <div class="sidebar-footer">
+            Metode AHP–TOPSIS<br>Kec. Ngronggot, Kab. Nganjuk
+        </div>
     </aside>
 
     <div class="main-wrapper">
         <header class="topbar">
-            <div class="topbar-title">SPK BLT-DD Desa Kaloran</div>
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu">&#9776;</button>
+                <div class="topbar-title">SPK BLT-DD Desa Kaloran</div>
+            </div>
             <div class="topbar-user">
-                {{ profil.nama_lengkap|default:request.user.username }}
-                ({% if role == 'PERANGKAT_DESA' %}Perangkat Desa{% else %}Staf Desa{% endif %})
-                <a href="{% url 'logout' %}">[Keluar]</a>
+                <div class="user-chip">
+                    <span class="user-avatar">{{ profil.nama_lengkap|default:request.user.username|slice:":1" }}</span>
+                    <span>
+                        <strong>{{ profil.nama_lengkap|default:request.user.username }}</strong>
+                        <span class="user-role">· {% if role == 'PERANGKAT_DESA' %}Perangkat Desa{% else %}Staf Desa{% endif %}</span>
+                    </span>
+                </div>
+                <a href="{% url 'logout' %}" class="btn-logout">Keluar</a>
             </div>
         </header>
         <main class="content">
             {% block content %}{% endblock %}
         </main>
     </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
+    </script>
 </body>
 
 </html>

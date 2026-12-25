@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .decorators import get_user_role, role_required
-from .impor_kk import build_kk_template_excel, import_kk_from_excel
+from .impor_kk import build_kk_template_excel, export_kk_to_excel, import_kk_from_excel
 from .models import Dusun, KartuKeluarga, KuotaDusun, PeriodeBLT
 
 
@@ -240,6 +240,20 @@ def kepala_keluarga_template_excel(request):
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     )
     response['Content-Disposition'] = 'attachment; filename="template_data_kepala_keluarga.xlsx"'
+    return response
+
+
+@role_required('STAF_DESA')
+def kepala_keluarga_export_excel(request):
+    queryset = KartuKeluarga.objects.select_related('dusun').order_by(
+        'dusun__nama_dusun', 'nama_kepala_keluarga'
+    )
+    buf = export_kk_to_excel(queryset)
+    response = HttpResponse(
+        buf.getvalue(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
+    response['Content-Disposition'] = 'attachment; filename="data_kepala_keluarga.xlsx"'
     return response
 
 

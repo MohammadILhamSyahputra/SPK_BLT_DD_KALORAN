@@ -6,7 +6,9 @@
         <h2 class="page-title">Data Kepala Keluarga</h2>
         <p class="page-sub">Kelola data kepala keluarga Desa Kaloran beserta impor berkas Excel / SIAK.</p>
     </div>
-    <a href="{% url 'kepala_keluarga_template_excel' %}" class="btn btn-outline">Unduh Template Excel</a>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{% url 'kepala_keluarga_export_excel' %}" class="btn btn-primary">Ekspor Data KK (.xlsx)</a>
+    </div>
 </div>
 
 <!-- Kartu Impor Data Kepala Keluarga -->
@@ -33,7 +35,8 @@
                 onchange="document.getElementById('fileNameText').textContent = this.files[0] ? 'Berkas terpilih: ' + this.files[0].name : 'Klik di sini untuk memilih berkas Excel (.xlsx)'">
         </label>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-outline" onclick="document.getElementById('file_excel').click()">Pilih berkas</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('file_excel').click()">Pilih
+                berkas</button>
             <button type="submit" class="btn btn-primary">Impor data</button>
         </div>
     </form>
@@ -41,16 +44,20 @@
 
 <!-- Kartu Daftar Kepala Keluarga -->
 <div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div
+        style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
         <div>
             <h3>Daftar Kepala Keluarga</h3>
-            <p class="desc" style="margin-bottom: 0;">Cari, tambah, ubah, atau nonaktifkan/hapus data kepala keluarga.</p>
+            <p class="desc" style="margin-bottom: 0;">Cari, tambah, ubah, atau nonaktifkan/hapus data kepala keluarga.
+            </p>
         </div>
         <button type="button" class="btn btn-primary" onclick="openCreateKKModal()">+ Tambah Kepala Keluarga</button>
     </div>
 
-    <form method="GET" style="display: grid; grid-template-columns: 1.6fr 1fr 0.8fr auto; gap: 10px; margin-bottom: 18px;">
-        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari NIK / No. KK / Nama Kepala Keluarga...">
+    <form method="GET"
+        style="display: grid; grid-template-columns: 1.6fr 1fr 0.8fr auto; gap: 10px; margin-bottom: 18px;">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+            placeholder="Cari NIK / No. KK / Nama Kepala Keluarga...">
         <select name="dusun" class="form-control" onchange="this.form.submit()">
             <option value="">Semua dusun</option>
             {% for d in dusun_list %}
@@ -96,8 +103,7 @@
                         {% endif %}
                     </td>
                     <td style="text-align: right; white-space: nowrap;">
-                        <button type="button" class="btn btn-outline btn-sm"
-                            onclick="openEditKKModal(
+                        <button type="button" class="btn btn-outline btn-sm" onclick="openEditKKModal(
                                 '{{ kk.id_kk }}',
                                 '{{ kk.no_kk|escapejs }}',
                                 '{{ kk.nik_kepala_keluarga|escapejs }}',
@@ -109,13 +115,16 @@
                                 '{{ kk.rw|escapejs }}'
                             )">Ubah</button>
                         {% if kk.status_aktif %}
-                        <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c; border-color: #fecaca;"
+                        <button type="button" class="btn btn-outline btn-sm"
+                            style="color: #b91c1c; border-color: #fecaca;"
                             onclick="openDeleteKKModal('{{ kk.id_kk }}', '{{ kk.nama_kepala_keluarga|escapejs }}')">Hapus</button>
                         {% else %}
-                        <form method="POST" action="{% url 'kepala_keluarga_delete' kk.id_kk %}" style="display: inline;">
+                        <form method="POST" action="{% url 'kepala_keluarga_delete' kk.id_kk %}"
+                            style="display: inline;">
                             {% csrf_token %}
                             <input type="hidden" name="aksi" value="aktifkan">
-                            <button type="submit" class="btn btn-outline btn-sm" style="color: #065f46; border-color: #a7f3d0;">Aktifkan</button>
+                            <button type="submit" class="btn btn-outline btn-sm"
+                                style="color: #065f46; border-color: #a7f3d0;">Aktifkan</button>
                         </form>
                         {% endif %}
                     </td>
@@ -132,18 +141,22 @@
     </div>
 
     <!-- Pagination & Info -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 13px; color: #6b7280;">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 13px; color: #6b7280;">
         <div>
-            Menampilkan {{ page_obj|length }} dari {{ page_obj.paginator.count }} data (Total KK aktif: {{ total_semua_kk }})
+            Menampilkan {{ page_obj|length }} dari {{ page_obj.paginator.count }} data (Total KK aktif: {{
+            total_semua_kk }})
         </div>
         {% if page_obj.paginator.num_pages > 1 %}
         <div style="display: flex; gap: 6px; align-items: center;">
             {% if page_obj.has_previous %}
-            <a class="btn btn-outline btn-sm" href="?q={{ q }}&dusun={{ dusun_filter }}&status={{ status_filter }}&page={{ page_obj.previous_page_number }}">Sebelumnya</a>
+            <a class="btn btn-outline btn-sm"
+                href="?q={{ q }}&dusun={{ dusun_filter }}&status={{ status_filter }}&page={{ page_obj.previous_page_number }}">Sebelumnya</a>
             {% endif %}
             <span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-            <a class="btn btn-outline btn-sm" href="?q={{ q }}&dusun={{ dusun_filter }}&status={{ status_filter }}&page={{ page_obj.next_page_number }}">Berikutnya</a>
+            <a class="btn btn-outline btn-sm"
+                href="?q={{ q }}&dusun={{ dusun_filter }}&status={{ status_filter }}&page={{ page_obj.next_page_number }}">Berikutnya</a>
             {% endif %}
         </div>
         {% endif %}
@@ -162,17 +175,20 @@
             <div class="modal-grid-2" style="margin-bottom: 14px;">
                 <div>
                     <label class="form-label" for="kk_no_kk">No. KK</label>
-                    <input type="text" id="kk_no_kk" name="no_kk" class="form-control" maxlength="16" minlength="16" pattern="\d{16}" placeholder="16 digit No. KK" required>
+                    <input type="text" id="kk_no_kk" name="no_kk" class="form-control" maxlength="16" minlength="16"
+                        pattern="\d{16}" placeholder="16 digit No. KK" required>
                 </div>
                 <div>
                     <label class="form-label" for="kk_nik">NIK Kepala Keluarga</label>
-                    <input type="text" id="kk_nik" name="nik_kepala_keluarga" class="form-control" maxlength="16" minlength="16" pattern="\d{16}" placeholder="16 digit NIK" required>
+                    <input type="text" id="kk_nik" name="nik_kepala_keluarga" class="form-control" maxlength="16"
+                        minlength="16" pattern="\d{16}" placeholder="16 digit NIK" required>
                 </div>
             </div>
 
             <div style="margin-bottom: 14px;">
                 <label class="form-label" for="kk_nama">Nama Kepala Keluarga</label>
-                <input type="text" id="kk_nama" name="nama_kepala_keluarga" class="form-control" maxlength="100" placeholder="Nama lengkap sesuai KK" required>
+                <input type="text" id="kk_nama" name="nama_kepala_keluarga" class="form-control" maxlength="100"
+                    placeholder="Nama lengkap sesuai KK" required>
             </div>
 
             <div class="modal-grid-2" style="margin-bottom: 14px;">
@@ -187,23 +203,27 @@
                 </div>
                 <div>
                     <label class="form-label" for="kk_jml">Jumlah Anggota Keluarga</label>
-                    <input type="number" id="kk_jml" name="jumlah_anggota" class="form-control" min="1" value="1" required>
+                    <input type="number" id="kk_jml" name="jumlah_anggota" class="form-control" min="1" value="1"
+                        required>
                 </div>
             </div>
 
             <div style="margin-bottom: 14px;">
                 <label class="form-label" for="kk_alamat">Alamat</label>
-                <input type="text" id="kk_alamat" name="alamat" class="form-control" maxlength="255" placeholder="Nama jalan / dukuh" required>
+                <input type="text" id="kk_alamat" name="alamat" class="form-control" maxlength="255"
+                    placeholder="Nama jalan / dukuh" required>
             </div>
 
             <div class="modal-grid-2">
                 <div>
                     <label class="form-label" for="kk_rt">RT</label>
-                    <input type="text" id="kk_rt" name="rt" class="form-control" maxlength="5" placeholder="Contoh: 001" required>
+                    <input type="text" id="kk_rt" name="rt" class="form-control" maxlength="5" placeholder="Contoh: 001"
+                        required>
                 </div>
                 <div>
                     <label class="form-label" for="kk_rw">RW</label>
-                    <input type="text" id="kk_rw" name="rw" class="form-control" maxlength="5" placeholder="Contoh: 002" required>
+                    <input type="text" id="kk_rw" name="rw" class="form-control" maxlength="5" placeholder="Contoh: 002"
+                        required>
                 </div>
             </div>
 
@@ -280,4 +300,3 @@
     }
 </script>
 {% endblock %}
-

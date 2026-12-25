@@ -22,7 +22,7 @@ COLUMN_ALIASES = {
     'rt': ['rt'],
     'rw': ['rw'],
     'hubungan_keluarga': [
-        'hubungan_keluarga', 'shdk', 'status_hubungan', 'hubungan',
+        'hubungan_keluarga', 'hub_keluarga', 'shdk', 'status_hubungan', 'hubungan',
         'status_hubungan_dalam_keluarga',
     ],
 }
@@ -66,6 +66,8 @@ def _match_dusun(raw_dusun, dusun_lookup):
     key = _clean_str(raw_dusun).lower()
     if not key:
         return None
+    # Normalisasi typo umum pada data SIAK (misal: NANGGGUNGAN -> NANGGUNGAN)
+    key = re.sub(r'g{3,}', 'gg', key)
     if key in dusun_lookup:
         return dusun_lookup[key]
     if not key.startswith('dusun ') and f'dusun {key}' in dusun_lookup:
@@ -73,6 +75,28 @@ def _match_dusun(raw_dusun, dusun_lookup):
     if key.startswith('dusun ') and key[6:] in dusun_lookup:
         return dusun_lookup[key[6:]]
     return None
+
+
+def _parse_alamat_siak(alamat_str):
+    """
+    Ekstrak nama dusun, RT, dan RW dari format ALAMAT SIAK,
+    misal: 'BARENGAN, RT : 001 RW : 004, KODEPOS :64395'.
+    """
+    text = _clean_str(alamat_str)
+    if not text:
+        return '', '001', '001'
+
+    # Ambil bagian sebelum koma pertama sebagai kandidat dusun
+    first_part = text.split(',')[0].strip()
+    # Bersihkan jika mengandung RT/RW di bagian pertama
+    first_part = re.split(r'\bRT\b', first_part, flags=re.IGNORECASE)[0].strip()
+
+    rt_match = re.search(r'\bRT\s*[:.]?\s*(\d{1,5})', text, flags=re.IGNORECASE)
+    rw_match = re.search(r'\bRW\s*[:.]?\s*(\d{1,5})', text, flags=re.IGNORECASE)
+
+    rt = rt_match.group(1) if rt_match else '001'
+    rw = rw_match.group(1) if rw_match else '001'
+    return first_part, rt, rw
 
 
 def import_kk_from_excel(uploaded_file):
@@ -94,7 +118,16 @@ def import_kk_from_excel(uploaded_file):
         }
 
     try:
-        df = pd.read_excel(uploaded_file, dtype=str)
+        engine = 'xlrd' if filename.endswith('.xls') else 'openpyxl'
+        df = pd.read_excel(uploaded_file, dtype=str, engine=engine)
+    except ImportError:
+        return {
+            'ok': False,
+            'error': 'Format .xls membutuhkan pustaka xlrd. Silakan simpan ulang file sebagai .xlsx.',
+            'inserted': 0,
+            'skipped': 0,
+            'errors': [],
+        }
     except Exception as exc:
         return {
             'ok': False,
@@ -114,8 +147,10 @@ def import_kk_from_excel(uploaded_file):
         }
 
     col_map = _resolve_columns(df.columns)
-    required = ['no_kk', 'nik_kepala_keluarga', 'nama_kepala_keluarga', 'dusun']
+    required = ['no_kk', 'nik_kepala_keluarga', 'nama_kepala_keluarga']
     missing = [req for req in required if req not in col_map]
+    if 'dusun' not in col_map and 'alamat' not in col_map:
+        missing.append('dusun / alamat')
     if missing:
         return {
             'ok': False,
@@ -178,10 +213,14 @@ def import_kk_from_excel(uploaded_file):
         no_kk = _clean_digit_str(row[col_map['no_kk']])
         nik = _clean_digit_str(row[col_map['nik_kepala_keluarga']])
         nama = _clean_str(row[col_map['nama_kepala_keluarga']])
-        raw_dusun = _clean_str(row[col_map['dusun']])
         alamat = _clean_str(row[col_map['alamat']], '-') if 'alamat' in col_map else '-'
-        rt = _clean_str(row[col_map['rt']], '001') if 'rt' in col_map else '001'
-        rw = _clean_str(row[col_map['rw']], '001') if 'rw' in col_map else '001'
+
+        parsed_dusun, parsed_rt, parsed_rw = _parse_alamat_siak(alamat)
+        raw_dusun = _clean_str(row[col_map['dusun']]) if 'dusun' in col_map else parsed_dusun
+        rt = _clean_str(row[col_map['rt']], '') if 'rt' in col_map else ''
+        rw = _clean_str(row[col_map['rw']], '') if 'rw' in col_map else ''
+        rt = rt or parsed_rt
+        rw = rw or parsed_rw
 
         if not no_kk or not nik or not nama:
             errors.append(f'Baris {row_num}: No. KK, NIK, dan Nama Kepala Keluarga wajib diisi.')
@@ -232,12 +271,34 @@ def import_kk_from_excel(uploaded_file):
     }
 
 
-def build_kk_template_excel():
-    """Membuat file Excel template untuk impor data Kepala Keluarga."""
+def _create_styled_excel_buffer(sheet_title, headers, rows):
+    """Membuat file Excel (.xlsx) dengan header berwarna hijau desa dan lebar kolom otomatis."""
     wb = Workbook()
     ws = wb.active
-    ws.title = 'Template Data KK'
+    ws.title = sheet_title
+    ws.append(headers)
 
+    header_fill = PatternFill(start_color='14533C', end_color='14533C', fill_type='solid')
+    header_font = Font(color='FFFFFF', bold=True)
+    for cell in ws[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+
+    for row in rows:
+        ws.append(row)
+
+    for col in ws.columns:
+        max_len = max((len(str(c.value or '')) for c in col), default=0)
+        ws.column_dimensions[col[0].column_letter].width = min(max(max_len + 4, 14), 55)
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return buf
+
+
+def build_kk_template_excel():
+    """Membuat file Excel template untuk impor data Kepala Keluarga."""
     headers = [
         'no_kk',
         'nik_kepala_keluarga',
@@ -248,15 +309,7 @@ def build_kk_template_excel():
         'rt',
         'rw',
     ]
-    ws.append(headers)
-
-    header_fill = PatternFill(start_color='14533C', end_color='14533C', fill_type='solid')
-    header_font = Font(color='FFFFFF', bold=True)
-    for cell in ws[1]:
-        cell.fill = header_fill
-        cell.font = header_font
-
-    ws.append([
+    sample_rows = [[
         '3518010101230001',
         '3518011205800001',
         'Budi Santoso',
@@ -265,14 +318,36 @@ def build_kk_template_excel():
         'Jl. Raya Kaloran No. 12',
         '001',
         '002',
-    ])
+    ]]
+    return _create_styled_excel_buffer('Template Data KK', headers, sample_rows)
 
-    for col in ws.columns:
-        max_len = max(len(str(c.value or '')) for c in col)
-        ws.column_dimensions[col[0].column_letter].width = max(max_len + 4, 14)
 
-    buf = io.BytesIO()
-    wb.save(buf)
-    buf.seek(0)
-    return buf
+def export_kk_to_excel(queryset):
+    """Mengekspor seluruh data Kepala Keluarga dari database ke berkas Excel (.xlsx)."""
+    headers = [
+        'no_kk',
+        'nik_kepala_keluarga',
+        'nama_kepala_keluarga',
+        'dusun',
+        'jumlah_anggota',
+        'alamat',
+        'rt',
+        'rw',
+        'status_aktif',
+    ]
+    rows = [
+        [
+            kk.no_kk,
+            kk.nik_kepala_keluarga,
+            kk.nama_kepala_keluarga,
+            kk.dusun.nama_dusun if kk.dusun else '',
+            kk.jumlah_anggota,
+            kk.alamat,
+            kk.rt,
+            kk.rw,
+            'Aktif' if kk.status_aktif else 'Nonaktif',
+        ]
+        for kk in queryset
+    ]
+    return _create_styled_excel_buffer('Data Kepala Keluarga', headers, rows)
 

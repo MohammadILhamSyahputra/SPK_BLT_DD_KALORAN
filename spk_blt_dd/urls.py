@@ -14,6 +14,7 @@ urlpatterns = [
     path('kepala-keluarga/<int:pk>/hapus/', views_fitur1.kepala_keluarga_delete, name='kepala_keluarga_delete'),
     path('kepala-keluarga/impor/', views_fitur1.kepala_keluarga_import, name='kepala_keluarga_import'),
     path('kepala-keluarga/template-excel/', views_fitur1.kepala_keluarga_template_excel, name='kepala_keluarga_template_excel'),
+    path('kepala-keluarga/ekspor-excel/', views_fitur1.kepala_keluarga_export_excel, name='kepala_keluarga_export_excel'),
 
     # Fitur 1: Periode BLT-DD & Kuota Dusun
     path('periode-kuota/', views_fitur1.periode_kuota_view, name='periode_kuota'),

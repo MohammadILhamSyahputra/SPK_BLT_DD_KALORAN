@@ -1,6 +1,6 @@
 import io
 from datetime import date
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
@@ -133,6 +133,76 @@ class Fitur1Tests(TestCase):
         self.assertEqual(kk.nama_kepala_keluarga, 'Siti Aminah')
         self.assertEqual(kk.jumlah_anggota, 3)
         self.assertEqual(kk.dusun, self.dusun1)
+
+    def test_import_excel_siak_asli_tanpa_kolom_dusun(self):
+        self.client.force_login(self.staf_user)
+        dusun_nanggungan, _ = Dusun.objects.get_or_create(nama_dusun='Dusun Nanggungan')
+
+        siak_asli = _make_excel_file(
+            [
+                'KECAMATAN', 'DESA_KEL', 'NOMOR_KK', 'NIK', 'NAMA_LENGKAP',
+                'JENIS_KELAMIN', 'HUB_KELUARGA', 'ALAMAT',
+            ],
+            [
+                [
+                    'NGRONGGOT', 'KALORAN', '3518070503150006', '3518115904680001',
+                    'MUSRI', 'PR', 'KEPALA KELUARGA', ' KALORAN, RT : 001 RW : 001, KODEPOS :',
+                ],
+                [
+                    'NGRONGGOT', 'KALORAN', '3518070408070006', '3518072810750003',
+                    'SUJIONO', 'LK', 'KEPALA KELUARGA', 'NANGGGUNGAN, RT : 001 RW : 007, KODEPOS :64395',
+                ],
+                [
+                    'NGRONGGOT', 'KALORAN', '3518070408070006', '3518074202840009',
+                    'SRI WAHYUNI', 'PR', 'ISTRI', 'NANGGGUNGAN, RT : 001 RW : 007, KODEPOS :64395',
+                ],
+            ],
+        )
+        res = self.client.post(reverse('kepala_keluarga_import'), {'file_excel': siak_asli})
+        self.assertEqual(res.status_code, 302)
+
+        kk_musri = KartuKeluarga.objects.get(no_kk='3518070503150006')
+        self.assertEqual(kk_musri.nama_kepala_keluarga, 'MUSRI')
+        self.assertEqual(kk_musri.dusun, self.dusun1)
+        self.assertEqual(kk_musri.rt, '001')
+        self.assertEqual(kk_musri.rw, '001')
+        self.assertEqual(kk_musri.jumlah_anggota, 1)
+
+        kk_sujiono = KartuKeluarga.objects.get(no_kk='3518070408070006')
+        self.assertEqual(kk_sujiono.nama_kepala_keluarga, 'SUJIONO')
+        self.assertEqual(kk_sujiono.dusun, dusun_nanggungan)
+        self.assertEqual(kk_sujiono.rt, '001')
+        self.assertEqual(kk_sujiono.rw, '007')
+        self.assertEqual(kk_sujiono.jumlah_anggota, 2)
+
+    def test_ekspor_data_kk_excel(self):
+        KartuKeluarga.objects.create(
+            no_kk='3518010101230099',
+            nik_kepala_keluarga='3518011205800099',
+            nama_kepala_keluarga='Slamet Riyadi',
+            dusun=self.dusun1,
+            jumlah_anggota=4,
+            alamat='Dsn Kaloran',
+            rt='001',
+            rw='002',
+            status_aktif=True,
+        )
+
+        self.client.force_login(self.perangkat_user)
+        res_forbidden = self.client.get(reverse('kepala_keluarga_export_excel'))
+        self.assertEqual(res_forbidden.status_code, 302)
+
+        self.client.force_login(self.staf_user)
+        res = self.client.get(reverse('kepala_keluarga_export_excel'))
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('data_kepala_keluarga.xlsx', res['Content-Disposition'])
+
+        wb = load_workbook(io.BytesIO(res.content))
+        ws = wb.active
+        rows = list(ws.iter_rows(values_only=True))
+        self.assertEqual(rows[0][0], 'no_kk')
+        self.assertEqual(rows[1][2], 'Slamet Riyadi')
+        self.assertEqual(rows[1][8], 'Aktif')
 
     def test_periode_dan_kuota_dusun_lifecycle(self):
         self.client.force_login(self.staf_user)

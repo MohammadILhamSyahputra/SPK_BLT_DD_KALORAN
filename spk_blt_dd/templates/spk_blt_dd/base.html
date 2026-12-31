@@ -694,7 +694,7 @@
             <li><a href="#">Hasil dan Laporan</a></li>
             <li><a href="#">Riwayat Penerimaan</a></li>
             {% else %}
-            <li><a href="#">Kriteria dan Sub Kriteria</a></li>
+            <li><a href="{% url 'kriteria_list' %}" class="{% if active_menu == 'kriteria' %}active{% endif %}">Kriteria dan Sub Kriteria</a></li>
             <li><a href="#">Perbandingan AHP</a></li>
             <li><a href="#">Verifikasi Calon</a></li>
             <li><a href="#">Penilaian Calon</a></li>

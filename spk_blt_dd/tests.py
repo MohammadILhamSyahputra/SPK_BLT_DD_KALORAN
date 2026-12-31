@@ -6,7 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Dusun, KartuKeluarga, KuotaDusun, PeriodeBLT, ProfilPengguna
+from .models import Dusun, KartuKeluarga, Kriteria, KuotaDusun, PeriodeBLT, ProfilPengguna, SubKriteria
 
 User = get_user_model()
 
@@ -251,3 +251,82 @@ class Fitur1Tests(TestCase):
             'jumlah_kuota': 4,
         })
         self.assertEqual(KuotaDusun.objects.count(), 1)
+
+
+class KriteriaSubKriteriaTests(TestCase):
+    def setUp(self):
+        self.staf_user = User.objects.create_user(
+            username='staf_k', email='staf_k@kaloran.desa.id', password='password123'
+        )
+        ProfilPengguna.objects.create(
+            user=self.staf_user, nama_lengkap='Staf K', role='STAF_DESA'
+        )
+        self.perangkat_user = User.objects.create_user(
+            username='perangkat_k', email='perangkat_k@kaloran.desa.id', password='password123'
+        )
+        ProfilPengguna.objects.create(
+            user=self.perangkat_user, nama_lengkap='Perangkat K', role='PERANGKAT_DESA'
+        )
+
+    def test_rbac_perangkat_only_for_kriteria(self):
+        self.client.force_login(self.staf_user)
+        res = self.client.get(reverse('kriteria_list'))
+        self.assertRedirects(res, reverse('dashboard'))
+
+        self.client.force_login(self.perangkat_user)
+        res_ok = self.client.get(reverse('kriteria_list'))
+        self.assertEqual(res_ok.status_code, 200)
+
+    def test_crud_kriteria_dan_sub_kriteria(self):
+        self.client.force_login(self.perangkat_user)
+
+        # Create Kriteria
+        self.client.post(reverse('kriteria_create'), {
+            'kode_kriteria': 'c1',
+            'nama_kriteria': 'Penghasilan Kepala Keluarga',
+            'jenis_kriteria': 'cost',
+        })
+        k = Kriteria.objects.get(kode_kriteria='C1')
+        self.assertEqual(k.jenis_kriteria, 'cost')
+        self.assertTrue(k.status_aktif)
+
+        # Update Kriteria
+        self.client.post(reverse('kriteria_update', args=[k.pk]), {
+            'kode_kriteria': 'C1',
+            'nama_kriteria': 'Penghasilan Bulanan KK',
+            'jenis_kriteria': 'cost',
+        })
+        k.refresh_from_db()
+        self.assertEqual(k.nama_kriteria, 'Penghasilan Bulanan KK')
+
+        # Create SubKriteria
+        self.client.post(reverse('sub_kriteria_create'), {
+            'kriteria': k.pk,
+            'nama_sub_kriteria': '< Rp500.000',
+            'skor': '5',
+        })
+        sub = SubKriteria.objects.get(kriteria=k, nama_sub_kriteria='< Rp500.000')
+        self.assertEqual(float(sub.skor), 5.0)
+
+        # Update SubKriteria
+        self.client.post(reverse('sub_kriteria_update', args=[sub.pk]), {
+            'nama_sub_kriteria': '<= Rp500.000',
+            'skor': '4.5',
+        })
+        sub.refresh_from_db()
+        self.assertEqual(sub.nama_sub_kriteria, '<= Rp500.000')
+        self.assertEqual(float(sub.skor), 4.5)
+
+        # Nonaktifkan & Aktifkan SubKriteria
+        self.client.post(reverse('sub_kriteria_delete', args=[sub.pk]), {'aksi': 'nonaktifkan'})
+        sub.refresh_from_db()
+        self.assertFalse(sub.status_aktif)
+
+        self.client.post(reverse('sub_kriteria_delete', args=[sub.pk]), {'aksi': 'aktifkan'})
+        sub.refresh_from_db()
+        self.assertTrue(sub.status_aktif)
+
+        # Nonaktifkan Kriteria
+        self.client.post(reverse('kriteria_delete', args=[k.pk]), {'aksi': 'nonaktifkan'})
+        k.refresh_from_db()
+        self.assertFalse(k.status_aktif)

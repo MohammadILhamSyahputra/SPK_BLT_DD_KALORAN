@@ -1,0 +1,318 @@
+{% extends 'spk_blt_dd/base.html' %}
+{% block title %}Kriteria dan Sub Kriteria - SPK BLT-DD{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Kriteria dan Sub Kriteria</h2>
+        <p class="page-sub">Kelola kriteria penilaian (Benefit/Cost) beserta pilihan sub kriteria dan skornya.</p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <span class="badge badge-done">Kriteria Aktif: {{ total_kriteria_aktif }}</span>
+        <button type="button" class="btn btn-primary" onclick="openCreateKriteriaModal()">+ Tambah Kriteria</button>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start;">
+    <!-- Kartu Kiri: Daftar Kriteria -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+                <h3>Daftar Kriteria</h3>
+                <p class="desc" style="margin-bottom: 0;">Klik <strong>Sub</strong> untuk mengelola sub kriteria pada panel kanan.</p>
+            </div>
+            <form method="GET">
+                <select name="status" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12.5px;" onchange="this.form.submit()">
+                    <option value="semua" {% if status_filter == 'semua' %}selected{% endif %}>Semua status</option>
+                    <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif saja</option>
+                    <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif saja</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama Kriteria</th>
+                        <th>Jenis</th>
+                        <th>Sub</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in kriteria_list %}
+                    <tr class="{% if selected_kriteria and selected_kriteria.id_kriteria == k.id_kriteria %}row-selected{% endif %}">
+                        <td><strong>{{ k.kode_kriteria }}</strong></td>
+                        <td>{{ k.nama_kriteria }}</td>
+                        <td>
+                            {% if k.jenis_kriteria == 'benefit' %}
+                            <span class="badge badge-done">Benefit</span>
+                            {% else %}
+                            <span class="badge badge-prog">Cost</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ k.jumlah_sub }}</td>
+                        <td>
+                            {% if k.status_aktif %}
+                            <span class="badge badge-done">Aktif</span>
+                            {% else %}
+                            <span class="badge badge-wait">Nonaktif</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <a href="?kriteria={{ k.id_kriteria }}&status={{ status_filter }}" class="btn btn-outline btn-sm">Sub</a>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openEditKriteriaModal(
+                                '{{ k.id_kriteria }}',
+                                '{{ k.kode_kriteria|escapejs }}',
+                                '{{ k.nama_kriteria|escapejs }}',
+                                '{{ k.jenis_kriteria|escapejs }}'
+                            )">Ubah</button>
+                            {% if k.status_aktif %}
+                            <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c; border-color: #fecaca;" onclick="openDeleteKriteriaModal('{{ k.id_kriteria }}', '{{ k.kode_kriteria|escapejs }} - {{ k.nama_kriteria|escapejs }}')">Hapus</button>
+                            {% else %}
+                            <form method="POST" action="{% url 'kriteria_delete' k.id_kriteria %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="aksi" value="aktifkan">
+                                <button type="submit" class="btn btn-outline btn-sm" style="color: #065f46; border-color: #a7f3d0;">Aktifkan</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 24px; color: #6b7280;">
+                            Belum ada data kriteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Kartu Kanan: Sub Kriteria -->
+    <div class="card">
+        {% if selected_kriteria %}
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+                <h3>Sub Kriteria: {{ selected_kriteria.kode_kriteria }}</h3>
+                <p class="desc" style="margin-bottom: 0;">{{ selected_kriteria.nama_kriteria }} ({{ selected_kriteria.get_jenis_kriteria_display }})</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCreateSubModal()">+ Tambah Sub</button>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Pilihan / Keterangan</th>
+                        <th>Skor</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sub_list %}
+                    <tr>
+                        <td>{{ s.nama_sub_kriteria }}</td>
+                        <td><strong>{{ s.skor }}</strong></td>
+                        <td>
+                            {% if s.status_aktif %}
+                            <span class="badge badge-done">Aktif</span>
+                            {% else %}
+                            <span class="badge badge-wait">Nonaktif</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openEditSubModal(
+                                '{{ s.id_sub_kriteria }}',
+                                '{{ s.nama_sub_kriteria|escapejs }}',
+                                '{{ s.skor }}'
+                            )">Ubah</button>
+                            {% if s.status_aktif %}
+                            <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c; border-color: #fecaca;" onclick="openDeleteSubModal('{{ s.id_sub_kriteria }}', '{{ s.nama_sub_kriteria|escapejs }}')">Hapus</button>
+                            {% else %}
+                            <form method="POST" action="{% url 'sub_kriteria_delete' s.id_sub_kriteria %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="aksi" value="aktifkan">
+                                <button type="submit" class="btn btn-outline btn-sm" style="color: #065f46; border-color: #a7f3d0;">Aktifkan</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 24px; color: #6b7280;">
+                            Belum ada sub kriteria untuk {{ selected_kriteria.kode_kriteria }}.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <h3>Sub Kriteria</h3>
+        <p class="desc">Tambahkan kriteria terlebih dahulu di panel sebelah kiri untuk mengatur sub kriteria.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Tambah / Ubah Kriteria -->
+<div class="modal-backdrop" id="kriteriaModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3 id="kriteriaModalTitle">Tambah Kriteria</h3>
+            <p id="kriteriaModalSub">Isi kode, nama, dan jenis kriteria (Benefit atau Cost).</p>
+        </div>
+        <form method="POST" id="kriteriaForm" action="{% url 'kriteria_create' %}">
+            {% csrf_token %}
+            <div style="margin-bottom: 12px;">
+                <label class="form-label" for="k_kode">Kode Kriteria</label>
+                <input type="text" id="k_kode" name="kode_kriteria" class="form-control" maxlength="10" placeholder="Misal: C1" required>
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label class="form-label" for="k_nama">Nama Kriteria</label>
+                <input type="text" id="k_nama" name="nama_kriteria" class="form-control" maxlength="100" placeholder="Misal: Penghasilan Kepala Keluarga" required>
+            </div>
+            <div>
+                <label class="form-label" for="k_jenis">Jenis Kriteria</label>
+                <select id="k_jenis" name="jenis_kriteria" class="form-control" required>
+                    <option value="benefit">Benefit (Semakin besar semakin prioritas)</option>
+                    <option value="cost">Cost (Semakin kecil semakin prioritas)</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('kriteriaModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus / Nonaktifkan Kriteria -->
+<div class="modal-backdrop" id="deleteKriteriaModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Hapus / Nonaktifkan Kriteria</h3>
+            <p id="deleteKriteriaText">Pilih tindakan untuk kriteria ini.</p>
+        </div>
+        <form method="POST" id="deleteKriteriaForm" action="">
+            {% csrf_token %}
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteKriteriaModal')">Batal</button>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" name="aksi" value="nonaktifkan" class="btn btn-outline">Nonaktifkan</button>
+                    <button type="submit" name="aksi" value="hapus" class="btn btn-danger">Hapus</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Tambah / Ubah Sub Kriteria -->
+{% if selected_kriteria %}
+<div class="modal-backdrop" id="subModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3 id="subModalTitle">Tambah Sub Kriteria</h3>
+            <p id="subModalSub">Untuk kriteria {{ selected_kriteria.kode_kriteria }} - {{ selected_kriteria.nama_kriteria }}</p>
+        </div>
+        <form method="POST" id="subForm" action="{% url 'sub_kriteria_create' %}">
+            {% csrf_token %}
+            <input type="hidden" name="kriteria" value="{{ selected_kriteria.id_kriteria }}">
+            <div style="margin-bottom: 12px;">
+                <label class="form-label" for="s_nama">Nama Sub Kriteria</label>
+                <input type="text" id="s_nama" name="nama_sub_kriteria" class="form-control" maxlength="150" placeholder="Misal: Tidak Berpenghasilan / < Rp500.000" required>
+            </div>
+            <div>
+                <label class="form-label" for="s_skor">Skor Nilai</label>
+                <input type="number" step="0.01" min="0.01" max="999.99" id="s_skor" name="skor" class="form-control" placeholder="Misal: 5" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('subModal')">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Konfirmasi Hapus / Nonaktifkan Sub Kriteria -->
+<div class="modal-backdrop" id="deleteSubModal">
+    <div class="modal-dialog sm">
+        <div class="modal-header">
+            <h3>Hapus / Nonaktifkan Sub Kriteria</h3>
+            <p id="deleteSubText">Pilih tindakan untuk sub kriteria ini.</p>
+        </div>
+        <form method="POST" id="deleteSubForm" action="">
+            {% csrf_token %}
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteSubModal')">Batal</button>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" name="aksi" value="nonaktifkan" class="btn btn-outline">Nonaktifkan</button>
+                    <button type="submit" name="aksi" value="hapus" class="btn btn-danger">Hapus</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function openCreateKriteriaModal() {
+        document.getElementById('kriteriaModalTitle').textContent = 'Tambah Kriteria';
+        document.getElementById('kriteriaForm').action = "{% url 'kriteria_create' %}";
+        document.getElementById('k_kode').value = '';
+        document.getElementById('k_nama').value = '';
+        document.getElementById('k_jenis').value = 'benefit';
+        openModal('kriteriaModal');
+    }
+
+    function openEditKriteriaModal(id, kode, nama, jenis) {
+        document.getElementById('kriteriaModalTitle').textContent = 'Ubah Kriteria';
+        document.getElementById('kriteriaForm').action = '/kriteria/' + id + '/ubah/';
+        document.getElementById('k_kode').value = kode;
+        document.getElementById('k_nama').value = nama;
+        document.getElementById('k_jenis').value = jenis;
+        openModal('kriteriaModal');
+    }
+
+    function openDeleteKriteriaModal(id, label) {
+        document.getElementById('deleteKriteriaForm').action = '/kriteria/' + id + '/hapus/';
+        document.getElementById('deleteKriteriaText').textContent = 'Nonaktifkan atau hapus kriteria "' + label + '"?';
+        openModal('deleteKriteriaModal');
+    }
+
+    function openCreateSubModal() {
+        document.getElementById('subModalTitle').textContent = 'Tambah Sub Kriteria';
+        document.getElementById('subForm').action = "{% url 'sub_kriteria_create' %}";
+        document.getElementById('s_nama').value = '';
+        document.getElementById('s_skor').value = '';
+        openModal('subModal');
+    }
+
+    function openEditSubModal(id, nama, skor) {
+        document.getElementById('subModalTitle').textContent = 'Ubah Sub Kriteria';
+        document.getElementById('subForm').action = '/sub-kriteria/' + id + '/ubah/';
+        document.getElementById('s_nama').value = nama;
+        document.getElementById('s_skor').value = skor;
+        openModal('subModal');
+    }
+
+    function openDeleteSubModal(id, nama) {
+        document.getElementById('deleteSubForm').action = '/sub-kriteria/' + id + '/hapus/';
+        document.getElementById('deleteSubText').textContent = 'Nonaktifkan atau hapus sub kriteria "' + nama + '"?';
+        openModal('deleteSubModal');
+    }
+</script>
+{% endblock %}
+
